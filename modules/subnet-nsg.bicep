@@ -40,7 +40,7 @@ resource subnet 'Microsoft.Network/virtualNetworks/subnets@2020-06-01' = {
     addressPrefix: subnetAddressPrefix
     serviceEndpoints: serviceEndPoints
     networkSecurityGroup: {
-      id: resourceId('Microsoft.Networking/networkSecurityGroups', '${vNetName}-${subnetName}-nsg')
+      id: resourceId('Microsoft.Network/networkSecurityGroups', '${vNetName}-${subnetName}-nsg')
     }
   }
 }

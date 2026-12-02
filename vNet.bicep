@@ -15,10 +15,16 @@
 param vNetArray array
 param subnetArray array
 
+//Region for each vNet, keyed by vNet name.  vNetLocation is optional and
+//falls back to the resource group location.  Route tables and NSGs have to
+//be in the same region as the vNet whose subnets they're attached to, so
+//they're looked up here by the subnet's vNetName.
+var vNetLocations = toObject(vNetArray, v => v.vNetName, v => v.?vNetLocation ?? resourceGroup().location)
+
 //Vnet build out
 resource vnet 'Microsoft.Network/virtualNetworks@2020-06-01' = [for (vnet, i) in vNetArray: {
   name: '${vnet.vnetName}'
-  location: resourceGroup().location
+  location: vNetLocations[vnet.vnetName]
   properties: {
     addressSpace: {
       addressPrefixes: [
@@ -61,6 +67,7 @@ module GWRouteTable 'modules/routetable.bicep' = [for (subnet, i) in subnetArray
   scope: resourceGroup()
   params: {
     rtName: '${subnet.vNetName}-${subnet.subnetName}-rt'
+    location: vNetLocations[subnet.vNetName]
     disableBGPProp: true
     routes: subnet.routes
   }
@@ -101,6 +108,7 @@ module OtherRouteTable 'modules/routetable.bicep' = [for (subnet, i) in subnetAr
   scope: resourceGroup()
   params: {
     rtName: '${subnet.vNetName}-${subnet.subnetName}-rt'
+    location: vNetLocations[subnet.vNetName]
     disableBGPProp: true
     routes: subnet.routes
   }
@@ -110,6 +118,7 @@ module OtherNSGTable 'modules/networksecuritygroup.bicep' = [for (subnet, i) in 
   scope: resourceGroup()
   params: {
     nsgName: '${subnet.vNetName}-${subnet.subnetName}-nsg'
+    location: vNetLocations[subnet.vNetName]
     secRules: subnet.securityRules
   }
 }]

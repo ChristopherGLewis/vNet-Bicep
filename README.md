@@ -16,6 +16,31 @@ file that has a definition of the vnets as a JSON file
 
 ```
 
+`Deploy-Network.ps1` deploys the compiled `vNet.json` (or `vNet2.json`), so rebuild
+the JSON after changing a `.bicep` file:
+
+``` PowerShell
+
+bicep build .\vNet.bicep
+bicep build .\vNet2.bicep
+
+```
+
+## Tests
+
+The `tests` folder has offline tests that don't need an Azure login, only the
+Bicep CLI (0.36 or later).  Each `tests\*.bicepparam` file is run through
+`bicep snapshot`, compared against its saved `.snapshot.json`, and the predicted
+resources are checked so that each vNet lands in its `vNetLocation` and every
+route table/NSG attached to a subnet exists and is in the vNet's region.
+
+``` PowerShell
+
+.\tests\Test-Snapshots.ps1
+.\tests\Test-Snapshots.ps1 -Update  #Regenerate the snapshots after an intended change
+
+```
+
 ## vNet Parameters
 
 The ARM template takes two complex parameters
@@ -43,6 +68,11 @@ The vNet array is a JSON array of a flat vNet object - note that extra fields ar
   }
 ]
 ```
+
+`vNetLocation` is optional.  When it's set the vNet is deployed to that region,
+otherwise it goes to the resource group's location.  The route tables and NSGs for
+a vNet's subnets are created in the same region as the vNet, since Azure won't
+attach a route table or NSG to a subnet in another region.
 
 ### SubnetArray
 

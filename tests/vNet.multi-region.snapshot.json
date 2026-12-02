@@ -1,0 +1,177 @@
+{
+  "predictedResources": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/virtualNetworks/vnet00",
+      "type": "Microsoft.Network/virtualNetworks",
+      "name": "vnet00",
+      "apiVersion": "2020-06-01",
+      "location": "eastus2",
+      "properties": {
+        "subnets": [
+          {
+            "name": "GatewaySubnet",
+            "properties": {
+              "addressPrefix": "10.200.0.0/27"
+            }
+          },
+          {
+            "name": "AzureBastionSubnet",
+            "properties": {
+              "addressPrefix": "10.200.0.32/27"
+            }
+          },
+          {
+            "name": "Management",
+            "properties": {
+              "addressPrefix": "10.200.0.128/25"
+            }
+          }
+        ],
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.200.0.0/24"
+          ]
+        },
+        "enableDdosProtection": false
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/virtualNetworks/vnet01",
+      "type": "Microsoft.Network/virtualNetworks",
+      "name": "vnet01",
+      "apiVersion": "2020-06-01",
+      "location": "centralus",
+      "properties": {
+        "subnets": [
+          {
+            "name": "webtier",
+            "properties": {
+              "addressPrefix": "10.200.1.0/26"
+            }
+          }
+        ],
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.200.1.0/24"
+          ]
+        },
+        "enableDdosProtection": false
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/routeTables/vnet00-GatewaySubnet-rt",
+      "type": "Microsoft.Network/routeTables",
+      "name": "vnet00-GatewaySubnet-rt",
+      "apiVersion": "2020-06-01",
+      "location": "eastus2",
+      "tags": {},
+      "properties": {
+        "disableBgpRoutePropagation": true,
+        "routes": []
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/virtualNetworks/vnet00/subnets/GatewaySubnet",
+      "type": "Microsoft.Network/virtualNetworks/subnets",
+      "name": "vnet00/GatewaySubnet",
+      "apiVersion": "2020-06-01",
+      "properties": {
+        "addressPrefix": "10.200.0.0/27",
+        "serviceEndpoints": [],
+        "routeTable": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/routeTables/vnet00-GatewaySubnet-rt"
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/virtualNetworks/vnet00/subnets/AzureBastionSubnet",
+      "type": "Microsoft.Network/virtualNetworks/subnets",
+      "name": "vnet00/AzureBastionSubnet",
+      "apiVersion": "2020-06-01",
+      "properties": {
+        "addressPrefix": "10.200.0.32/27",
+        "serviceEndpoints": []
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/routeTables/vnet00-Management-rt",
+      "type": "Microsoft.Network/routeTables",
+      "name": "vnet00-Management-rt",
+      "apiVersion": "2020-06-01",
+      "location": "eastus2",
+      "tags": {},
+      "properties": {
+        "disableBgpRoutePropagation": true,
+        "routes": []
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/routeTables/vnet01-webtier-rt",
+      "type": "Microsoft.Network/routeTables",
+      "name": "vnet01-webtier-rt",
+      "apiVersion": "2020-06-01",
+      "location": "centralus",
+      "tags": {},
+      "properties": {
+        "disableBgpRoutePropagation": true,
+        "routes": []
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/networkSecurityGroups/vnet00-Management-nsg",
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "name": "vnet00-Management-nsg",
+      "apiVersion": "2020-06-01",
+      "location": "eastus2",
+      "tags": {},
+      "properties": {
+        "securityRules": []
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/networkSecurityGroups/vnet01-webtier-nsg",
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "name": "vnet01-webtier-nsg",
+      "apiVersion": "2020-06-01",
+      "location": "centralus",
+      "tags": {},
+      "properties": {
+        "securityRules": []
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/virtualNetworks/vnet00/subnets/Management",
+      "type": "Microsoft.Network/virtualNetworks/subnets",
+      "name": "vnet00/Management",
+      "apiVersion": "2020-06-01",
+      "properties": {
+        "addressPrefix": "10.200.0.128/25",
+        "serviceEndpoints": [],
+        "networkSecurityGroup": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/networkSecurityGroups/vnet00-Management-nsg"
+        },
+        "routeTable": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/routeTables/vnet00-Management-rt"
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/virtualNetworks/vnet01/subnets/webtier",
+      "type": "Microsoft.Network/virtualNetworks/subnets",
+      "name": "vnet01/webtier",
+      "apiVersion": "2020-06-01",
+      "properties": {
+        "addressPrefix": "10.200.1.0/26",
+        "serviceEndpoints": [],
+        "networkSecurityGroup": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/networkSecurityGroups/vnet01-webtier-nsg"
+        },
+        "routeTable": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgNetworking/providers/Microsoft.Network/routeTables/vnet01-webtier-rt"
+        }
+      }
+    }
+  ],
+  "diagnostics": [],
+  "outputs": {}
+}
