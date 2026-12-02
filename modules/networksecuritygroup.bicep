@@ -21,12 +21,14 @@
 // for more information
 // ------------------------------------------------------------
 param nsgName string
+//Must be the same region as the vNet the subnet belongs to
+param location string = resourceGroup().location
 param secRules array
 param tags object = {}
 
 resource nsg  'Microsoft.Network/networkSecurityGroups@2020-06-01' = {
   name: nsgName
-  location: resourceGroup().location
+  location: location
   properties: {
     securityRules: secRules
   }

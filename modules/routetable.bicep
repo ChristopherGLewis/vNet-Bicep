@@ -17,6 +17,8 @@
 // ------------------------------------------------------------
 
 param rtName string
+//Must be the same region as the vNet the subnet belongs to
+param location string = resourceGroup().location
 param disableBGPProp bool = false
 param routes array = []  //empty
 
@@ -26,7 +28,7 @@ param tags object = {}
 
 resource routetable 'Microsoft.Network/routeTables@2020-06-01' = {
   name: rtName
-  location: resourceGroup().location
+  location: location
   properties: {
     disableBgpRoutePropagation: disableBGPProp
     routes: routes

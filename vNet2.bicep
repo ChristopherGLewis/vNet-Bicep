@@ -13,6 +13,12 @@
 param vNetArray array
 param subnetArray array
 
+//Region for each vNet, keyed by vNet name.  vNetLocation is optional and
+//falls back to the resource group location.  Route tables and NSGs have to
+//be in the same region as the vNet whose subnets they're attached to, so
+//they're looked up here by the subnet's vNetName.
+var vNetLocations = toObject(vNetArray, v => v.vNetName, v => v.?vNetLocation ?? resourceGroup().location)
+
 param tags object = {
   'Environment': 'prop'
   'Location': 'usce'
@@ -49,6 +55,7 @@ module RouteTable 'modules/routetable.bicep' = [for (subnet, i) in subnetArray: 
   scope: resourceGroup()
   params: {
     rtName: '${subnet.vNetName}-${subnet.subnetName}-rt'
+    location: vNetLocations[subnet.vNetName]
     disableBGPProp: true
     routes: subnet.routes
     tags: tags
@@ -60,6 +67,7 @@ module NSGTable 'modules/networksecuritygroup.bicep' = [for (subnet, i) in subne
   scope: resourceGroup()
   params: {
     nsgName: '${subnet.vNetName}-${subnet.subnetName}-nsg'
+    location: vNetLocations[subnet.vNetName]
     secRules: subnet.securityRules
     tags: tags
   }
@@ -69,7 +77,7 @@ module NSGTable 'modules/networksecuritygroup.bicep' = [for (subnet, i) in subne
 @batchSize(1)
 resource vnet 'Microsoft.Network/virtualNetworks@2020-06-01' = [for (vnet, i) in vNetArray: {
   name: '${vnet.vnetName}'
-  location: resourceGroup().location
+  location: vNetLocations[vnet.vnetName]
   properties: {
     addressSpace: {
       addressPrefixes: [
@@ -86,10 +94,10 @@ resource vnet 'Microsoft.Network/virtualNetworks@2020-06-01' = [for (vnet, i) in
         addressPrefix: subnet.SubnetAddressSpace
         serviceEndpoints: subnet.serviceEndPoints
         networkSecurityGroup: (contains(subnetNSGOnly, subnet.subnetName) || !contains(specialSubnet, subnet.subnetName)) ? {
-          id: resourceId('Microsoft.Networking/networkSecurityGroups', '${vnet.vnetName}-${subnet.SubnetName}-nsg')
+          id: resourceId('Microsoft.Network/networkSecurityGroups', '${vnet.vnetName}-${subnet.SubnetName}-nsg')
         } : json('null')
         routeTable: (contains(subnetRTOnly, subnet.subnetName) || !contains(specialSubnet, subnet.subnetName)) ? {
-          id: resourceId('Microsoft.Networking/routeTables', '${vnet.vnetName}-${subnet.SubnetName}-rt')
+          id: resourceId('Microsoft.Network/routeTables', '${vnet.vnetName}-${subnet.SubnetName}-rt')
         } : json('null')
       }
     }]

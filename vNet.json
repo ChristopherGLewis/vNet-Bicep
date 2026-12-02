@@ -4,8 +4,8 @@
   "metadata": {
     "_generator": {
       "name": "bicep",
-      "version": "0.3.255.40792",
-      "templateHash": "5201811711848143447"
+      "version": "0.49.2.45890",
+      "templateHash": "3170964112528978569"
     }
   },
   "parameters": {
@@ -16,8 +16,8 @@
       "type": "array"
     }
   },
-  "functions": [],
   "variables": {
+    "vNetLocations": "[toObject(parameters('vNetArray'), lambda('v', lambdaVariables('v').vNetName), lambda('v', coalesce(tryGet(lambdaVariables('v'), 'vNetLocation'), resourceGroup().location)))]",
     "subnetRTOnly": [
       "GatewaySubnet"
     ],
@@ -39,8 +39,8 @@
       },
       "type": "Microsoft.Network/virtualNetworks",
       "apiVersion": "2020-06-01",
-      "name": "[parameters('vNetArray')[copyIndex()].vnetName]",
-      "location": "[resourceGroup().location]",
+      "name": "[format('{0}', parameters('vNetArray')[copyIndex()].vnetName)]",
+      "location": "[variables('vNetLocations')[parameters('vNetArray')[copyIndex()].vnetName]]",
       "properties": {
         "copy": [
           {
@@ -63,15 +63,15 @@
       }
     },
     {
-      "condition": "[contains(variables('subnetRTOnly'), parameters('subnetArray')[copyIndex()].subnetName)]",
       "copy": {
         "name": "GWRouteTable",
         "count": "[length(parameters('subnetArray'))]",
         "mode": "serial",
         "batchSize": 1
       },
+      "condition": "[contains(variables('subnetRTOnly'), parameters('subnetArray')[copyIndex()].subnetName)]",
       "type": "Microsoft.Resources/deployments",
-      "apiVersion": "2019-10-01",
+      "apiVersion": "2025-04-01",
       "name": "[format('GWRouteTable-{0}-{1}-rt-{2}', parameters('subnetArray')[copyIndex()].vNetName, parameters('subnetArray')[copyIndex()].subnetName, copyIndex())]",
       "properties": {
         "expressionEvaluationOptions": {
@@ -81,6 +81,9 @@
         "parameters": {
           "rtName": {
             "value": "[format('{0}-{1}-rt', parameters('subnetArray')[copyIndex()].vNetName, parameters('subnetArray')[copyIndex()].subnetName)]"
+          },
+          "location": {
+            "value": "[variables('vNetLocations')[parameters('subnetArray')[copyIndex()].vNetName]]"
           },
           "disableBGPProp": {
             "value": true
@@ -95,13 +98,17 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.3.255.40792",
-              "templateHash": "15459214960718130116"
+              "version": "0.49.2.45890",
+              "templateHash": "2411560433883626853"
             }
           },
           "parameters": {
             "rtName": {
               "type": "string"
+            },
+            "location": {
+              "type": "string",
+              "defaultValue": "[resourceGroup().location]"
             },
             "disableBGPProp": {
               "type": "bool",
@@ -110,19 +117,23 @@
             "routes": {
               "type": "array",
               "defaultValue": []
+            },
+            "tags": {
+              "type": "object",
+              "defaultValue": {}
             }
           },
-          "functions": [],
           "resources": [
             {
               "type": "Microsoft.Network/routeTables",
               "apiVersion": "2020-06-01",
               "name": "[parameters('rtName')]",
-              "location": "[resourceGroup().location]",
+              "location": "[parameters('location')]",
               "properties": {
                 "disableBgpRoutePropagation": "[parameters('disableBGPProp')]",
                 "routes": "[parameters('routes')]"
-              }
+              },
+              "tags": "[parameters('tags')]"
             }
           ],
           "outputs": {
@@ -135,13 +146,13 @@
       }
     },
     {
-      "condition": "[contains(variables('subnetRTOnly'), parameters('subnetArray')[copyIndex()].subnetName)]",
       "copy": {
         "name": "GWsubnet",
         "count": "[length(parameters('subnetArray'))]"
       },
+      "condition": "[contains(variables('subnetRTOnly'), parameters('subnetArray')[copyIndex()].subnetName)]",
       "type": "Microsoft.Resources/deployments",
-      "apiVersion": "2019-10-01",
+      "apiVersion": "2025-04-01",
       "name": "[format('GWsubnet-{0}-{1}-{2}', parameters('subnetArray')[copyIndex()].vNetName, parameters('subnetArray')[copyIndex()].subnetName, copyIndex())]",
       "properties": {
         "expressionEvaluationOptions": {
@@ -171,8 +182,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.3.255.40792",
-              "templateHash": "15614468064987608457"
+              "version": "0.49.2.45890",
+              "templateHash": "1177819082094185250"
             }
           },
           "parameters": {
@@ -193,7 +204,6 @@
               "defaultValue": []
             }
           },
-          "functions": [],
           "resources": [
             {
               "type": "Microsoft.Network/virtualNetworks/subnets",
@@ -201,7 +211,10 @@
               "name": "[format('{0}/{1}', parameters('vNetName'), parameters('subnetName'))]",
               "properties": {
                 "addressPrefix": "[parameters('subnetAddressPrefix')]",
-                "serviceEndpoints": "[parameters('serviceEndPoints')]"
+                "serviceEndpoints": "[parameters('serviceEndPoints')]",
+                "routeTable": {
+                  "id": "[resourceId('Microsoft.Network/routeTables', format('{0}-{1}-rt', parameters('vNetName'), parameters('subnetName')))]"
+                }
               }
             }
           ]
@@ -212,15 +225,15 @@
       ]
     },
     {
-      "condition": "[contains(variables('subnetNone'), parameters('subnetArray')[copyIndex()].subnetName)]",
       "copy": {
         "name": "BstFwSubnets",
         "count": "[length(parameters('subnetArray'))]",
         "mode": "serial",
         "batchSize": 1
       },
+      "condition": "[contains(variables('subnetNone'), parameters('subnetArray')[copyIndex()].subnetName)]",
       "type": "Microsoft.Resources/deployments",
-      "apiVersion": "2019-10-01",
+      "apiVersion": "2025-04-01",
       "name": "[format('BstFwSubnets-{0}-{1}-{2}', parameters('subnetArray')[copyIndex()].vNetName, parameters('subnetArray')[copyIndex()].subnetName, copyIndex())]",
       "properties": {
         "expressionEvaluationOptions": {
@@ -250,8 +263,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.3.255.40792",
-              "templateHash": "15614468064987608457"
+              "version": "0.49.2.45890",
+              "templateHash": "10376824654798694322"
             }
           },
           "parameters": {
@@ -272,7 +285,6 @@
               "defaultValue": []
             }
           },
-          "functions": [],
           "resources": [
             {
               "type": "Microsoft.Network/virtualNetworks/subnets",
@@ -291,13 +303,13 @@
       ]
     },
     {
-      "condition": "[not(contains(variables('specialSubnet'), parameters('subnetArray')[copyIndex()].subnetName))]",
       "copy": {
         "name": "OtherRouteTable",
         "count": "[length(parameters('subnetArray'))]"
       },
+      "condition": "[not(contains(variables('specialSubnet'), parameters('subnetArray')[copyIndex()].subnetName))]",
       "type": "Microsoft.Resources/deployments",
-      "apiVersion": "2019-10-01",
+      "apiVersion": "2025-04-01",
       "name": "[format('OtherRouteTable-{0}-{1}-rt-{2}', parameters('subnetArray')[copyIndex()].vNetName, parameters('subnetArray')[copyIndex()].subnetName, copyIndex())]",
       "properties": {
         "expressionEvaluationOptions": {
@@ -307,6 +319,9 @@
         "parameters": {
           "rtName": {
             "value": "[format('{0}-{1}-rt', parameters('subnetArray')[copyIndex()].vNetName, parameters('subnetArray')[copyIndex()].subnetName)]"
+          },
+          "location": {
+            "value": "[variables('vNetLocations')[parameters('subnetArray')[copyIndex()].vNetName]]"
           },
           "disableBGPProp": {
             "value": true
@@ -321,13 +336,17 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.3.255.40792",
-              "templateHash": "15459214960718130116"
+              "version": "0.49.2.45890",
+              "templateHash": "2411560433883626853"
             }
           },
           "parameters": {
             "rtName": {
               "type": "string"
+            },
+            "location": {
+              "type": "string",
+              "defaultValue": "[resourceGroup().location]"
             },
             "disableBGPProp": {
               "type": "bool",
@@ -336,19 +355,23 @@
             "routes": {
               "type": "array",
               "defaultValue": []
+            },
+            "tags": {
+              "type": "object",
+              "defaultValue": {}
             }
           },
-          "functions": [],
           "resources": [
             {
               "type": "Microsoft.Network/routeTables",
               "apiVersion": "2020-06-01",
               "name": "[parameters('rtName')]",
-              "location": "[resourceGroup().location]",
+              "location": "[parameters('location')]",
               "properties": {
                 "disableBgpRoutePropagation": "[parameters('disableBGPProp')]",
                 "routes": "[parameters('routes')]"
-              }
+              },
+              "tags": "[parameters('tags')]"
             }
           ],
           "outputs": {
@@ -361,13 +384,13 @@
       }
     },
     {
-      "condition": "[not(contains(variables('specialSubnet'), parameters('subnetArray')[copyIndex()].subnetName))]",
       "copy": {
         "name": "OtherNSGTable",
         "count": "[length(parameters('subnetArray'))]"
       },
+      "condition": "[not(contains(variables('specialSubnet'), parameters('subnetArray')[copyIndex()].subnetName))]",
       "type": "Microsoft.Resources/deployments",
-      "apiVersion": "2019-10-01",
+      "apiVersion": "2025-04-01",
       "name": "[format('OtherNSGTable-{0}-{1}-nsg-{2}', parameters('subnetArray')[copyIndex()].vNetName, parameters('subnetArray')[copyIndex()].subnetName, copyIndex())]",
       "properties": {
         "expressionEvaluationOptions": {
@@ -377,6 +400,9 @@
         "parameters": {
           "nsgName": {
             "value": "[format('{0}-{1}-nsg', parameters('subnetArray')[copyIndex()].vNetName, parameters('subnetArray')[copyIndex()].subnetName)]"
+          },
+          "location": {
+            "value": "[variables('vNetLocations')[parameters('subnetArray')[copyIndex()].vNetName]]"
           },
           "secRules": {
             "value": "[parameters('subnetArray')[copyIndex()].securityRules]"
@@ -388,28 +414,36 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.3.255.40792",
-              "templateHash": "12361652170086291069"
+              "version": "0.49.2.45890",
+              "templateHash": "15182290880876553794"
             }
           },
           "parameters": {
             "nsgName": {
               "type": "string"
             },
+            "location": {
+              "type": "string",
+              "defaultValue": "[resourceGroup().location]"
+            },
             "secRules": {
               "type": "array"
+            },
+            "tags": {
+              "type": "object",
+              "defaultValue": {}
             }
           },
-          "functions": [],
           "resources": [
             {
               "type": "Microsoft.Network/networkSecurityGroups",
               "apiVersion": "2020-06-01",
               "name": "[parameters('nsgName')]",
-              "location": "[resourceGroup().location]",
+              "location": "[parameters('location')]",
               "properties": {
                 "securityRules": "[parameters('secRules')]"
-              }
+              },
+              "tags": "[parameters('tags')]"
             }
           ],
           "outputs": {
@@ -422,15 +456,15 @@
       }
     },
     {
-      "condition": "[not(contains(variables('specialSubnet'), parameters('subnetArray')[copyIndex()].subnetName))]",
       "copy": {
         "name": "OtherSubnets",
         "count": "[length(parameters('subnetArray'))]",
         "mode": "serial",
         "batchSize": 1
       },
+      "condition": "[not(contains(variables('specialSubnet'), parameters('subnetArray')[copyIndex()].subnetName))]",
       "type": "Microsoft.Resources/deployments",
-      "apiVersion": "2019-10-01",
+      "apiVersion": "2025-04-01",
       "name": "[format('OtherSubnets-{0}-{1}-{2}', parameters('subnetArray')[copyIndex()].vNetName, parameters('subnetArray')[copyIndex()].subnetName, copyIndex())]",
       "properties": {
         "expressionEvaluationOptions": {
@@ -460,8 +494,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.3.255.40792",
-              "templateHash": "4563137487381561495"
+              "version": "0.49.2.45890",
+              "templateHash": "9768485075333139577"
             }
           },
           "parameters": {
@@ -482,7 +516,6 @@
               "defaultValue": []
             }
           },
-          "functions": [],
           "resources": [
             {
               "type": "Microsoft.Network/virtualNetworks/subnets",
@@ -492,10 +525,10 @@
                 "addressPrefix": "[parameters('subnetAddressPrefix')]",
                 "serviceEndpoints": "[parameters('serviceEndPoints')]",
                 "networkSecurityGroup": {
-                  "id": "[resourceId('Microsoft.Networking/networkSecurityGroups', format('{0}-{1}-nsg', parameters('vNetName'), parameters('subnetName')))]"
+                  "id": "[resourceId('Microsoft.Network/networkSecurityGroups', format('{0}-{1}-nsg', parameters('vNetName'), parameters('subnetName')))]"
                 },
                 "routeTable": {
-                  "id": "[resourceId('Microsoft.Networking/routeTables', format('{0}-{1}-rt', parameters('vNetName'), parameters('subnetName')))]"
+                  "id": "[resourceId('Microsoft.Network/routeTables', format('{0}-{1}-rt', parameters('vNetName'), parameters('subnetName')))]"
                 }
               }
             }
@@ -509,4 +542,4 @@
       ]
     }
   ]
-}
+}
